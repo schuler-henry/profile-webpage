@@ -145,7 +145,7 @@ export class SupabaseAdapter
 
   async selectStudiesSummary(): Promise<PostgrestResponse<StudiesSummary>> {
     const client = await createClient({ db: { schema: 'studies' } });
-    const result = await client.from('Summary').select(`
+    const query = client.from('Summary').select(`
         id,
         title,
         description,
@@ -158,6 +158,9 @@ export class SupabaseAdapter
         semesterPeriod:Semester(*),
         professors:Professor(*)
       `);
+    const result = await query
+      .order('lastModified', { ascending: false, nullsFirst: false })
+      .order('id', { ascending: true });
 
     return result as PostgrestResponse<StudiesSummary>;
   }
